@@ -1,0 +1,5 @@
+Course4_ModernAISoftwareDeveloper_Materials/
+**/node_modules/
+**/dist/
+*.tsbuildinfo
+.DS_Store
