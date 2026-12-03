@@ -1,5 +1,11 @@
 Course4_ModernAISoftwareDeveloper_Materials/
+Drive_Submissions/
+Drive_Upcoming/
 **/node_modules/
 **/dist/
 *.tsbuildinfo
 .DS_Store
+.env
+*.db
+*.db-journal
+*.zip

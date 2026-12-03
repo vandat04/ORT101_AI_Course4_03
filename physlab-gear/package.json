@@ -1,0 +1,16 @@
+{
+  "name": "physlab-gear",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
+    "build": "npm --workspace=server run build && npm --workspace=client run build",
+    "test": "npm --workspace=server test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
