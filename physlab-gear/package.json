@@ -8,9 +8,11 @@
   "scripts": {
     "dev": "concurrently \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
     "build": "npm --workspace=server run build && npm --workspace=client run build",
-    "test": "npm --workspace=server test"
+    "test": "npm --workspace=server test && npm --workspace=client test",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.1",
     "concurrently": "^9.1.0"
   }
 }
