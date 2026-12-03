@@ -6,9 +6,53 @@
 
 body {
   font-family: system-ui, -apple-system, sans-serif;
-  background-color: #f5f7fa;
-  color: #1e293b;
+  background-color: var(--color-bg, #f5f7fa);
+  color: var(--color-text, #1e293b);
+  font-size: var(--font-size-body, 0.95rem);
   line-height: 1.4;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-primary, #2563eb);
+  outline-offset: 2px;
+}
+
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-sm, 8px);
+  margin-bottom: var(--space-md, 16px);
+}
+
+.stat-pill {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #cbd5e1);
+  border-radius: var(--radius-md, 6px);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-pill-accent {
+  border-color: var(--color-accent, #0d9488);
+}
+
+.stat-pill-warn {
+  border-color: var(--color-warning, #d97706);
+}
+
+.stat-label {
+  color: var(--color-text-muted, #64748b);
+  font-size: var(--font-size-sm, 0.8rem);
+}
+
+@media (max-width: 768px) {
+  .stats-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .app {

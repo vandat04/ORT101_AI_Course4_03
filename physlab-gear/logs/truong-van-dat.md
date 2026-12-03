@@ -13,3 +13,7 @@
 ### 2026-12-03 – Session 05: Agent Automations & Repair/Retire API
 - **Goal:** Create `.claude/` automations, `.mcp.json`, `docs/automations.md`, and implement US-04 (`repair`, `retire`, `stats`).
 - **What I checked:** Ran `npm test` (including repair/retire invariant tests) and `npm run build`.
+
+### 2026-12-03 – Session 06: Design Tokens, InventoryStatsBar & Accessibility
+- **Goal:** Add design tokens (`tokens.css`), `InventoryStatsBar`, Repair/Retire UI controls, and keyboard/375px accessibility.
+- **What I checked:** Ran `npm test` and `npm run build`.

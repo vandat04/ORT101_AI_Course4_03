@@ -32,3 +32,4 @@ npm --workspace=server run prisma:migrate  # apply Prisma migrations
 - Keep `server/src/app.ts` separate from `server/src/index.ts` for testing.
 - Never return `passwordHash` from any API response.
 - Never commit `.env` or secrets; never change tests to make them pass without asking.
+- Use only the tokens in `client/src/styles/tokens.css` for colours and spacing.

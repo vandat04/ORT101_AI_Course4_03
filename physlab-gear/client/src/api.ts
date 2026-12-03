@@ -85,6 +85,28 @@ export function deleteEquipment(id: number): Promise<void> {
   }).then((res) => handleResponse<void>(res));
 }
 
+export function repairEquipment(
+  id: number,
+  quantity: number
+): Promise<Equipment> {
+  return fetch(`/api/equipment/${id}/repair`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ quantity }),
+  }).then((res) => handleResponse<Equipment>(res));
+}
+
+export function retireEquipment(
+  id: number,
+  quantity: number
+): Promise<Equipment> {
+  return fetch(`/api/equipment/${id}/retire`, {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ quantity }),
+  }).then((res) => handleResponse<Equipment>(res));
+}
+
 export function fetchBorrows(): Promise<BorrowRecord[]> {
   return fetch('/api/borrows', { headers: authHeaders() }).then((res) =>
     handleResponse<BorrowRecord[]>(res)

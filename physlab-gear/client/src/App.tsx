@@ -9,9 +9,12 @@ import {
   getToken,
   login,
   register,
+  repairEquipment,
+  retireEquipment,
   returnBorrow,
   setToken,
 } from './api';
+import { InventoryStatsBar } from './components/InventoryStatsBar';
 import { BorrowRecord, Equipment, User } from './types';
 import './App.css';
 
@@ -168,6 +171,26 @@ export function App() {
     }
   }
 
+  async function handleRepair(id: number) {
+    setError('');
+    try {
+      await repairEquipment(id, 1);
+      await refreshAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to repair');
+    }
+  }
+
+  async function handleRetire(id: number) {
+    setError('');
+    try {
+      await retireEquipment(id, 1);
+      await refreshAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to retire');
+    }
+  }
+
   if (!authReady) return <div className="app">Loading...</div>;
 
   if (!user) {
@@ -262,6 +285,8 @@ export function App() {
           Log out
         </button>
       </header>
+
+      <InventoryStatsBar items={items} />
 
       <form className="item-form" onSubmit={handleAddEquipment} noValidate>
         <input
@@ -373,6 +398,16 @@ export function App() {
               >
                 Borrow
               </button>
+              {item.damagedQty > 0 && (
+                <>
+                  <button type="button" onClick={() => handleRepair(item.id)}>
+                    Repair 1
+                  </button>
+                  <button type="button" onClick={() => handleRetire(item.id)}>
+                    Retire 1
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 className="delete-btn"
