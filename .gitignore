@@ -3,6 +3,8 @@ Drive_Submissions/
 Drive_Upcoming/
 **/node_modules/
 **/dist/
+**/data/
+**/data-test/
 *.tsbuildinfo
 .DS_Store
 .env

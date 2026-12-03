@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
-import { prisma } from './db.js';
+import { nosqlHealthCheck } from './nosql/store.js';
 import { authRouter } from './routes/auth.js';
 import { borrowsRouter } from './routes/borrows.js';
 import { equipmentRouter } from './routes/equipment.js';
@@ -40,10 +40,10 @@ app.use((req, res, next) => {
 });
 
 app.get('/health', async (_req, res) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
+  const ok = await nosqlHealthCheck();
+  if (ok) {
     res.json({ status: 'ok', db: 'ok' });
-  } catch {
+  } else {
     res.status(503).json({ status: 'error', db: 'unreachable' });
   }
 });

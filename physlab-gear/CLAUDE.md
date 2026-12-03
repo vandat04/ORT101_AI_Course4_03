@@ -8,7 +8,7 @@ PhysLab Gear – Physics Lab Equipment Rental & Return System. Full spec: `docs/
 ## Tech stack
 - Frontend: React + Vite + TypeScript (`client/`)
 - Backend: Node.js + Express + TypeScript (`server/`)
-- Database: Prisma ORM with SQLite locally (`server/prisma/schema.prisma`)
+- Database: NoSQL JSON Document Store (`server/src/nosql/store.ts` -> `users.json`, `equipment.json`, `borrows.json`)
 - Validation: `zod`
 - Tests: Vitest + Supertest (`server/`), Vitest + Testing Library (`client/`), Playwright (`e2e/`)
 
