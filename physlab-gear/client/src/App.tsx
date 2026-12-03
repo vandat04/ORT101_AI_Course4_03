@@ -9,9 +9,12 @@ import {
   getToken,
   login,
   register,
+  repairEquipment,
+  retireEquipment,
   returnBorrow,
   setToken,
 } from './api';
+import { InventoryStatsBar } from './components/InventoryStatsBar';
 import { BorrowRecord, Equipment, User } from './types';
 import './App.css';
 
@@ -168,6 +171,26 @@ export function App() {
     }
   }
 
+  async function handleRepair(id: number) {
+    setError('');
+    try {
+      await repairEquipment(id, 1);
+      await refreshAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to repair');
+    }
+  }
+
+  async function handleRetire(id: number) {
+    setError('');
+    try {
+      await retireEquipment(id, 1);
+      await refreshAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to retire');
+    }
+  }
+
   if (!authReady) return <div className="app">Loading...</div>;
 
   if (!user) {
@@ -263,47 +286,51 @@ export function App() {
         </button>
       </header>
 
-      <form className="item-form" onSubmit={handleAddEquipment} noValidate>
-        <input
-          type="text"
-          placeholder="Code (e.g. PHY-DMM-01)"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          aria-label="Equipment code"
-        />
-        <input
-          type="text"
-          placeholder="Equipment name"
-          value={eqName}
-          onChange={(e) => setEqName(e.target.value)}
-          aria-label="Equipment name"
-        />
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          aria-label="Category"
-        >
-          <option value="Electricity">Electricity</option>
-          <option value="Optics">Optics</option>
-          <option value="Mechanics">Mechanics</option>
-          <option value="Thermodynamics">Thermodynamics</option>
-        </select>
-        <input
-          type="number"
-          min={1}
-          value={totalQty}
-          onChange={(e) => setTotalQty(e.target.value)}
-          aria-label="Total quantity"
-        />
-        <input
-          type="text"
-          placeholder="Image URL (optional)"
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-          aria-label="Image URL"
-        />
-        <button type="submit">Add Equipment</button>
-      </form>
+      <InventoryStatsBar items={items} />
+
+      {user.role === 'ADMIN' && (
+        <form className="item-form" onSubmit={handleAddEquipment} noValidate>
+          <input
+            type="text"
+            placeholder="Code (e.g. PHY-DMM-01)"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            aria-label="Equipment code"
+          />
+          <input
+            type="text"
+            placeholder="Equipment name"
+            value={eqName}
+            onChange={(e) => setEqName(e.target.value)}
+            aria-label="Equipment name"
+          />
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="Category"
+          >
+            <option value="Electricity">Electricity</option>
+            <option value="Optics">Optics</option>
+            <option value="Mechanics">Mechanics</option>
+            <option value="Thermodynamics">Thermodynamics</option>
+          </select>
+          <input
+            type="number"
+            min={1}
+            value={totalQty}
+            onChange={(e) => setTotalQty(e.target.value)}
+            aria-label="Total quantity"
+          />
+          <input
+            type="text"
+            placeholder="Image URL (optional)"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            aria-label="Image URL"
+          />
+          <button type="submit">Add Equipment</button>
+        </form>
+      )}
 
       <div className="filter-bar">
         <input
@@ -373,13 +400,25 @@ export function App() {
               >
                 Borrow
               </button>
-              <button
-                type="button"
-                className="delete-btn"
-                onClick={() => handleDelete(item.id)}
-              >
-                Delete
-              </button>
+              {user.role === 'ADMIN' && item.damagedQty > 0 && (
+                <>
+                  <button type="button" onClick={() => handleRepair(item.id)}>
+                    Repair 1
+                  </button>
+                  <button type="button" onClick={() => handleRetire(item.id)}>
+                    Retire 1
+                  </button>
+                </>
+              )}
+              {user.role === 'ADMIN' && (
+                <button
+                  type="button"
+                  className="delete-btn"
+                  onClick={() => handleDelete(item.id)}
+                >
+                  Delete
+                </button>
+              )}
             </div>
           </article>
         ))}

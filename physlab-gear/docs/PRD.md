@@ -44,7 +44,7 @@ Acceptance criteria (Given / When / Then):
 - **Given** `damagedQty = 2`, **when** `POST /api/equipment/:id/repair` is called with `quantity = 1`, **then** `damagedQty` becomes `1` and `availableQty` becomes `availableQty + 1`.
 - **Given** `damagedQty = 2`, **when** `POST /api/equipment/:id/retire` is called with `quantity = 1`, **then** `damagedQty` becomes `1` and `totalQty` decreases by `1`.
 
-### US-05 (Must) – Search, Filter & Responsive UI
+- Stack: React + Vite + TypeScript (`client/`), Node.js + Express + TypeScript (`server/`), NoSQL JSON Document Store (`server/src/nosql/store.ts`, MongoDB-compatible collections `users`, `equipment`, `borrows`), zod.
 **As a** student, **I want** to search equipment by name/code and filter by category on desktop or mobile (375 px), **so that** I can find lab gear quickly.
 
 ## 4. Data model & Image fields
