@@ -25,3 +25,7 @@
 ### 2026-12-03 – Session 08: Review Comparison & Bug Hunt
 - **Goal:** Document Human vs. AI code review (`docs/review-comparison.md`) and systematic debugging (`docs/bug-hunt.md`).
 - **What I checked:** Verified `npm test` and `npm run build` pass.
+
+### 2026-12-03 – Session 09: Health Check, Logging, Postgres Schema & Runbook
+- **Goal:** Add `GET /health`, JSON request/error logging with `requestId`, fail-fast env check, `schema.postgresql.prisma`, `docs/runbook.md`, and `docs/postmortem-drill.md`.
+- **What I checked:** Ran `npm test` (including `/health` test) and `npm run build`.
