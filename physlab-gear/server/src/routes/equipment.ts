@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { requireAuth } from '../middleware/auth.js';
 import {
   createEquipment,
   deleteEquipment,
@@ -9,6 +10,7 @@ import {
 } from '../services/equipment-service.js';
 
 export const equipmentRouter = Router();
+equipmentRouter.use(requireAuth);
 
 const imageUrlSchema = z
   .string()
