@@ -9,3 +9,7 @@
 - **Goal:** Add Vitest + Supertest API tests, Testing Library client tests, Playwright E2E, and GitHub Actions CI.
 - **What the agent did:** Wrote `inventory.test.ts` verifying `totalQty === availableQty + borrowedQty + damagedQty` across over-borrow (`400`), valid borrow, mismatch return (`400`), damaged return, and delete-while-borrowed (`400`).
 - **What I checked:** Ran `npm test` and `npm run build`.
+
+### 2026-12-03 – Session 05: Agent Automations & Repair/Retire API
+- **Goal:** Create `.claude/` automations, `.mcp.json`, `docs/automations.md`, and implement US-04 (`repair`, `retire`, `stats`).
+- **What I checked:** Ran `npm test` (including repair/retire invariant tests) and `npm run build`.

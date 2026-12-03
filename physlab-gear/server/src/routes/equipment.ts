@@ -5,7 +5,10 @@ import {
   createEquipment,
   deleteEquipment,
   getEquipmentById,
+  getInventoryStats,
   listEquipment,
+  repairDamaged,
+  retireDamaged,
   updateEquipment,
 } from '../services/equipment-service.js';
 
@@ -52,6 +55,11 @@ equipmentRouter.get('/', async (req, res) => {
     typeof req.query.category === 'string' ? req.query.category : undefined;
   const items = await listEquipment({ q, category });
   res.json(items);
+});
+
+equipmentRouter.get('/stats', async (_req, res) => {
+  const stats = await getInventoryStats();
+  res.json(stats);
 });
 
 equipmentRouter.get('/:id', async (req, res) => {
@@ -128,4 +136,58 @@ equipmentRouter.delete('/:id', async (req, res) => {
     return;
   }
   res.status(204).send();
+});
+
+const qtyActionSchema = z.object({
+  quantity: z.number().int().min(1, 'Quantity must be at least 1'),
+});
+
+equipmentRouter.post('/:id/repair', async (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) {
+    res.status(400).json({ error: 'Invalid equipment id' });
+    return;
+  }
+  const parsed = qtyActionSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res
+      .status(400)
+      .json({ error: parsed.error.issues[0]?.message ?? 'Invalid input' });
+    return;
+  }
+  const result = await repairDamaged(id, parsed.data.quantity);
+  if (result.status === 'not_found') {
+    res.status(404).json({ error: 'Equipment not found' });
+    return;
+  }
+  if (result.status === 'bad_request') {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+  res.json(result.equipment);
+});
+
+equipmentRouter.post('/:id/retire', async (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) {
+    res.status(400).json({ error: 'Invalid equipment id' });
+    return;
+  }
+  const parsed = qtyActionSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res
+      .status(400)
+      .json({ error: parsed.error.issues[0]?.message ?? 'Invalid input' });
+    return;
+  }
+  const result = await retireDamaged(id, parsed.data.quantity);
+  if (result.status === 'not_found') {
+    res.status(404).json({ error: 'Equipment not found' });
+    return;
+  }
+  if (result.status === 'bad_request') {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+  res.json(result.equipment);
 });

@@ -147,4 +147,64 @@ describe('Equipment & Borrow Inventory Consistency', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(delRes.status).toBe(400);
   });
+
+  it('repairs and retires damaged units while preserving inventory invariant', async () => {
+    const token = await registerToken('mgr@physlab.edu', 'ADMIN');
+    const eqRes = await request(app)
+      .post('/api/equipment')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        code: 'PHY-PSU-01',
+        name: 'DC Power Supply',
+        category: 'Electricity',
+        totalQty: 5,
+      });
+    const eqId = eqRes.body.id as number;
+
+    const br = await request(app)
+      .post('/api/borrows')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ equipmentId: eqId, quantity: 3 });
+
+    await request(app)
+      .post(`/api/borrows/${br.body.id}/return`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ returnGoodQty: 1, returnDamagedQty: 2 });
+
+    const repaired = await request(app)
+      .post(`/api/equipment/${eqId}/repair`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ quantity: 1 });
+    expect(repaired.status).toBe(200);
+    expect(repaired.body).toMatchObject({
+      totalQty: 5,
+      availableQty: 4,
+      borrowedQty: 0,
+      damagedQty: 1,
+    });
+
+    const retired = await request(app)
+      .post(`/api/equipment/${eqId}/retire`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ quantity: 1 });
+    expect(retired.status).toBe(200);
+    expect(retired.body).toMatchObject({
+      totalQty: 4,
+      availableQty: 4,
+      borrowedQty: 0,
+      damagedQty: 0,
+    });
+
+    const stats = await request(app)
+      .get('/api/equipment/stats')
+      .set('Authorization', `Bearer ${token}`);
+    expect(stats.status).toBe(200);
+    expect(stats.body).toEqual({
+      items: 1,
+      totalQty: 4,
+      availableQty: 4,
+      borrowedQty: 0,
+      damagedQty: 0,
+    });
+  });
 });

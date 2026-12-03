@@ -98,3 +98,64 @@ export async function deleteEquipment(id: number) {
   await prisma.equipment.delete({ where: { id } });
   return { status: 'ok' as const };
 }
+
+export async function repairDamaged(id: number, quantity: number) {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.equipment.findUnique({ where: { id } });
+    if (!existing) return { status: 'not_found' as const };
+    if (quantity > existing.damagedQty) {
+      return {
+        status: 'bad_request' as const,
+        error: `Cannot repair ${quantity} units (damaged: ${existing.damagedQty})`,
+      };
+    }
+    const equipment = await tx.equipment.update({
+      where: { id },
+      data: {
+        damagedQty: existing.damagedQty - quantity,
+        availableQty: existing.availableQty + quantity,
+      },
+    });
+    return { status: 'ok' as const, equipment };
+  });
+}
+
+export async function retireDamaged(id: number, quantity: number) {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.equipment.findUnique({ where: { id } });
+    if (!existing) return { status: 'not_found' as const };
+    if (quantity > existing.damagedQty) {
+      return {
+        status: 'bad_request' as const,
+        error: `Cannot retire ${quantity} units (damaged: ${existing.damagedQty})`,
+      };
+    }
+    const equipment = await tx.equipment.update({
+      where: { id },
+      data: {
+        damagedQty: existing.damagedQty - quantity,
+        totalQty: existing.totalQty - quantity,
+      },
+    });
+    return { status: 'ok' as const, equipment };
+  });
+}
+
+export async function getInventoryStats() {
+  const agg = await prisma.equipment.aggregate({
+    _sum: {
+      totalQty: true,
+      availableQty: true,
+      borrowedQty: true,
+      damagedQty: true,
+    },
+    _count: { id: true },
+  });
+  return {
+    items: agg._count.id,
+    totalQty: agg._sum.totalQty ?? 0,
+    availableQty: agg._sum.availableQty ?? 0,
+    borrowedQty: agg._sum.borrowedQty ?? 0,
+    damagedQty: agg._sum.damagedQty ?? 0,
+  };
+}
