@@ -29,3 +29,11 @@
 ### 2026-12-03 – Session 09: Health Check, Logging, Postgres Schema & Runbook
 - **Goal:** Add `GET /health`, JSON request/error logging with `requestId`, fail-fast env check, `schema.postgresql.prisma`, `docs/runbook.md`, and `docs/postmortem-drill.md`.
 - **What I checked:** Ran `npm test` (including `/health` test) and `npm run build`.
+
+---
+
+## Final Reflection (Session 10)
+1. **Workflow evolution:** Moved from ad-hoc prompting to spec-first (`docs/PRD.md`), invariant-driven (`CLAUDE.md`), and test-verified development.
+2. **Saved vs. cost time:** Prisma `$transaction` and Supertest suites saved hours; catching subtle privilege escalation (`register` accepting `role`) required manual security review.
+3. **Explainable line-by-line:** `borrow-service.ts`, `equipment-service.ts`, `middleware/auth.ts`, and `client/src/App.tsx`.
+4. **Personal rules:** Always wrap multi-counter inventory updates in DB transactions, enforce RBAC on the server, and keep `CLAUDE.md` updated.
