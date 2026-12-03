@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
-import { prisma } from '../db.js';
 import { signToken } from '../middleware/auth.js';
+import { readDb, withTransaction } from '../nosql/store.js';
 
 export async function registerUser(input: {
   email: string;
@@ -9,48 +9,67 @@ export async function registerUser(input: {
   role?: 'STUDENT' | 'ADMIN';
 }) {
   const email = input.email.toLowerCase();
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) return { error: 'Email already registered' as const };
-
   const passwordHash = await bcrypt.hash(input.password, 10);
-  const user = await prisma.user.create({
-    data: {
+
+  return withTransaction((db) => {
+    const existing = db.users.find((u) => u.email === email);
+    if (existing) return { error: 'Email already registered' as const };
+
+    const id = ++db.counters.users;
+    const now = new Date().toISOString();
+    const userDoc = {
+      id,
       email,
       name: input.name,
-      role: input.role ?? 'STUDENT',
+      role: input.role ?? ('STUDENT' as const),
       passwordHash,
-    },
-    select: { id: true, email: true, name: true, role: true, createdAt: true },
-  });
+      createdAt: now,
+    };
+    db.users.push(userDoc);
 
-  const token = signToken(user.id, user.role);
-  return { user, token };
+    const user = {
+      id: userDoc.id,
+      email: userDoc.email,
+      name: userDoc.name,
+      role: userDoc.role,
+      createdAt: userDoc.createdAt,
+    };
+    const token = signToken(user.id, user.role);
+    return { user, token };
+  });
 }
 
 export async function loginUser(input: { email: string; password: string }) {
   const email = input.email.toLowerCase();
-  const user = await prisma.user.findUnique({ where: { email } });
-  if (!user) return { error: 'Invalid email or password' as const };
+  const db = await readDb();
+  const userDoc = db.users.find((u) => u.email === email);
+  if (!userDoc) return { error: 'Invalid email or password' as const };
 
-  const valid = await bcrypt.compare(input.password, user.passwordHash);
+  const valid = await bcrypt.compare(input.password, userDoc.passwordHash);
   if (!valid) return { error: 'Invalid email or password' as const };
 
-  const token = signToken(user.id, user.role);
+  const token = signToken(userDoc.id, userDoc.role);
   return {
     user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      createdAt: user.createdAt,
+      id: userDoc.id,
+      email: userDoc.email,
+      name: userDoc.name,
+      role: userDoc.role,
+      createdAt: userDoc.createdAt,
     },
     token,
   };
 }
 
 export async function getUserById(id: number) {
-  return prisma.user.findUnique({
-    where: { id },
-    select: { id: true, email: true, name: true, role: true, createdAt: true },
-  });
+  const db = await readDb();
+  const userDoc = db.users.find((u) => u.id === id);
+  if (!userDoc) return null;
+  return {
+    id: userDoc.id,
+    email: userDoc.email,
+    name: userDoc.name,
+    role: userDoc.role,
+    createdAt: userDoc.createdAt,
+  };
 }
