@@ -17,8 +17,7 @@ PhysLab Gear – Physics Lab Equipment Rental & Return System. Full spec: `docs/
 npm install                                # install all workspaces
 npm run dev                                # start server (3001) + client (5173)
 npm run build                              # build server + client
-npm test                                   # run unit + API tests
-npm --workspace=server run prisma:migrate  # apply Prisma migrations
+npm test                                   # run unit + API tests (NoSQL data-test/)
 ```
 
 ## Critical domain invariant
