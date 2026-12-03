@@ -8,7 +8,7 @@ PhysLab Gear – Physics Lab Equipment Rental & Return System. Full spec: `docs/
 ## Tech stack
 - Frontend: React + Vite + TypeScript (`client/`)
 - Backend: Node.js + Express + TypeScript (`server/`)
-- Database: Prisma ORM with SQLite locally (`server/prisma/schema.prisma`)
+- Database: NoSQL JSON Document Store (`server/src/nosql/store.ts` -> `users.json`, `equipment.json`, `borrows.json`)
 - Validation: `zod`
 - Tests: Vitest + Supertest (`server/`), Vitest + Testing Library (`client/`), Playwright (`e2e/`)
 
@@ -17,8 +17,7 @@ PhysLab Gear – Physics Lab Equipment Rental & Return System. Full spec: `docs/
 npm install                                # install all workspaces
 npm run dev                                # start server (3001) + client (5173)
 npm run build                              # build server + client
-npm test                                   # run unit + API tests
-npm --workspace=server run prisma:migrate  # apply Prisma migrations
+npm test                                   # run unit + API tests (NoSQL data-test/)
 ```
 
 ## Critical domain invariant
@@ -33,3 +32,8 @@ npm --workspace=server run prisma:migrate  # apply Prisma migrations
 - Never return `passwordHash` from any API response.
 - Never commit `.env` or secrets; never change tests to make them pass without asking.
 - Use only the tokens in `client/src/styles/tokens.css` for colours and spacing.
+
+## Security rules (Session 7)
+- Never allow public registration to assign `ADMIN` role.
+- Enforce `requireAdmin` on all equipment inventory mutations (`POST/PUT/DELETE/repair/retire`).
+- Validate `imageUrl` and `returnImageUrl` to allow only `http(s)://` or `/images/...` (block `javascript:`).
