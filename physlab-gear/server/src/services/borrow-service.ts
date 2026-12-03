@@ -1,14 +1,28 @@
-import { prisma } from '../db.js';
+import { readDb, withTransaction } from '../nosql/store.js';
 
 export async function listBorrows(userId: number, role: string) {
-  return prisma.borrowRecord.findMany({
-    where: role === 'ADMIN' ? {} : { userId },
-    include: {
-      equipment: { select: { id: true, code: true, name: true } },
-      user: { select: { id: true, name: true, email: true } },
-    },
-    orderBy: { borrowedAt: 'desc' },
-  });
+  const db = await readDb();
+  const filtered =
+    role === 'ADMIN'
+      ? db.borrows
+      : db.borrows.filter((b) => b.userId === userId);
+
+  return filtered
+    .slice()
+    .sort((a, b) => b.borrowedAt.localeCompare(a.borrowedAt))
+    .map((b) => {
+      const eq = db.equipment.find((e) => e.id === b.equipmentId);
+      const user = db.users.find((u) => u.id === b.userId);
+      return {
+        ...b,
+        equipment: eq
+          ? { id: eq.id, code: eq.code, name: eq.name }
+          : { id: b.equipmentId, code: 'UNKNOWN', name: 'Deleted equipment' },
+        user: user
+          ? { id: user.id, name: user.name, email: user.email }
+          : undefined,
+      };
+    });
 }
 
 export async function createBorrow(input: {
@@ -16,10 +30,8 @@ export async function createBorrow(input: {
   userId: number;
   quantity: number;
 }) {
-  return prisma.$transaction(async (tx) => {
-    const equipment = await tx.equipment.findUnique({
-      where: { id: input.equipmentId },
-    });
+  return withTransaction((db) => {
+    const equipment = db.equipment.find((e) => e.id === input.equipmentId);
     if (!equipment) {
       return { status: 'not_found' as const, error: 'Equipment not found' };
     }
@@ -30,27 +42,32 @@ export async function createBorrow(input: {
       };
     }
 
-    await tx.equipment.update({
-      where: { id: equipment.id },
-      data: {
-        availableQty: equipment.availableQty - input.quantity,
-        borrowedQty: equipment.borrowedQty + input.quantity,
-      },
-    });
+    equipment.availableQty -= input.quantity;
+    equipment.borrowedQty += input.quantity;
+    equipment.updatedAt = new Date().toISOString();
 
-    const borrow = await tx.borrowRecord.create({
-      data: {
-        equipmentId: equipment.id,
-        userId: input.userId,
-        quantity: input.quantity,
-        status: 'BORROWED',
-      },
-      include: {
-        equipment: { select: { id: true, code: true, name: true } },
-      },
-    });
+    const borrowDoc = {
+      id: ++db.counters.borrows,
+      equipmentId: equipment.id,
+      userId: input.userId,
+      quantity: input.quantity,
+      status: 'BORROWED' as const,
+      returnGoodQty: 0,
+      returnDamagedQty: 0,
+      damageNote: null,
+      returnImageUrl: null,
+      borrowedAt: new Date().toISOString(),
+      returnedAt: null,
+    };
+    db.borrows.push(borrowDoc);
 
-    return { status: 'ok' as const, borrow };
+    return {
+      status: 'ok' as const,
+      borrow: {
+        ...borrowDoc,
+        equipment: { id: equipment.id, code: equipment.code, name: equipment.name },
+      },
+    };
   });
 }
 
@@ -63,10 +80,8 @@ export async function returnBorrow(input: {
   damageNote?: string;
   returnImageUrl?: string;
 }) {
-  return prisma.$transaction(async (tx) => {
-    const borrow = await tx.borrowRecord.findUnique({
-      where: { id: input.borrowId },
-    });
+  return withTransaction((db) => {
+    const borrow = db.borrows.find((b) => b.id === input.borrowId);
     if (!borrow) {
       return { status: 'not_found' as const, error: 'Borrow record not found' };
     }
@@ -86,37 +101,29 @@ export async function returnBorrow(input: {
       };
     }
 
-    const equipment = await tx.equipment.findUnique({
-      where: { id: borrow.equipmentId },
-    });
+    const equipment = db.equipment.find((e) => e.id === borrow.equipmentId);
     if (!equipment) {
       return { status: 'not_found' as const, error: 'Equipment not found' };
     }
 
-    await tx.equipment.update({
-      where: { id: equipment.id },
-      data: {
-        availableQty: equipment.availableQty + input.returnGoodQty,
-        borrowedQty: equipment.borrowedQty - borrow.quantity,
-        damagedQty: equipment.damagedQty + input.returnDamagedQty,
-      },
-    });
+    equipment.availableQty += input.returnGoodQty;
+    equipment.borrowedQty -= borrow.quantity;
+    equipment.damagedQty += input.returnDamagedQty;
+    equipment.updatedAt = new Date().toISOString();
 
-    const updated = await tx.borrowRecord.update({
-      where: { id: borrow.id },
-      data: {
-        status: 'RETURNED',
-        returnGoodQty: input.returnGoodQty,
-        returnDamagedQty: input.returnDamagedQty,
-        damageNote: input.damageNote ?? null,
-        returnImageUrl: input.returnImageUrl ?? null,
-        returnedAt: new Date(),
-      },
-      include: {
-        equipment: { select: { id: true, code: true, name: true } },
-      },
-    });
+    borrow.status = 'RETURNED';
+    borrow.returnGoodQty = input.returnGoodQty;
+    borrow.returnDamagedQty = input.returnDamagedQty;
+    borrow.damageNote = input.damageNote ?? null;
+    borrow.returnImageUrl = input.returnImageUrl ?? null;
+    borrow.returnedAt = new Date().toISOString();
 
-    return { status: 'ok' as const, borrow: updated };
+    return {
+      status: 'ok' as const,
+      borrow: {
+        ...borrow,
+        equipment: { id: equipment.id, code: equipment.code, name: equipment.name },
+      },
+    };
   });
 }

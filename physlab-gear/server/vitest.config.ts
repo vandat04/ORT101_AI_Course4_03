@@ -5,7 +5,8 @@ export default defineConfig({
     environment: 'node',
     fileParallelism: false,
     env: {
-      DATABASE_URL: 'file:./test.db',
+      NODE_ENV: 'test',
+      NOSQL_DATA_DIR: './data-test',
       JWT_SECRET: 'test-jwt-secret',
     },
     setupFiles: ['./tests/setup.ts'],

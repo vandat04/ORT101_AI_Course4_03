@@ -288,47 +288,49 @@ export function App() {
 
       <InventoryStatsBar items={items} />
 
-      <form className="item-form" onSubmit={handleAddEquipment} noValidate>
-        <input
-          type="text"
-          placeholder="Code (e.g. PHY-DMM-01)"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          aria-label="Equipment code"
-        />
-        <input
-          type="text"
-          placeholder="Equipment name"
-          value={eqName}
-          onChange={(e) => setEqName(e.target.value)}
-          aria-label="Equipment name"
-        />
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          aria-label="Category"
-        >
-          <option value="Electricity">Electricity</option>
-          <option value="Optics">Optics</option>
-          <option value="Mechanics">Mechanics</option>
-          <option value="Thermodynamics">Thermodynamics</option>
-        </select>
-        <input
-          type="number"
-          min={1}
-          value={totalQty}
-          onChange={(e) => setTotalQty(e.target.value)}
-          aria-label="Total quantity"
-        />
-        <input
-          type="text"
-          placeholder="Image URL (optional)"
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-          aria-label="Image URL"
-        />
-        <button type="submit">Add Equipment</button>
-      </form>
+      {user.role === 'ADMIN' && (
+        <form className="item-form" onSubmit={handleAddEquipment} noValidate>
+          <input
+            type="text"
+            placeholder="Code (e.g. PHY-DMM-01)"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            aria-label="Equipment code"
+          />
+          <input
+            type="text"
+            placeholder="Equipment name"
+            value={eqName}
+            onChange={(e) => setEqName(e.target.value)}
+            aria-label="Equipment name"
+          />
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="Category"
+          >
+            <option value="Electricity">Electricity</option>
+            <option value="Optics">Optics</option>
+            <option value="Mechanics">Mechanics</option>
+            <option value="Thermodynamics">Thermodynamics</option>
+          </select>
+          <input
+            type="number"
+            min={1}
+            value={totalQty}
+            onChange={(e) => setTotalQty(e.target.value)}
+            aria-label="Total quantity"
+          />
+          <input
+            type="text"
+            placeholder="Image URL (optional)"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            aria-label="Image URL"
+          />
+          <button type="submit">Add Equipment</button>
+        </form>
+      )}
 
       <div className="filter-bar">
         <input
@@ -398,7 +400,7 @@ export function App() {
               >
                 Borrow
               </button>
-              {item.damagedQty > 0 && (
+              {user.role === 'ADMIN' && item.damagedQty > 0 && (
                 <>
                   <button type="button" onClick={() => handleRepair(item.id)}>
                     Repair 1
@@ -408,13 +410,15 @@ export function App() {
                   </button>
                 </>
               )}
-              <button
-                type="button"
-                className="delete-btn"
-                onClick={() => handleDelete(item.id)}
-              >
-                Delete
-              </button>
+              {user.role === 'ADMIN' && (
+                <button
+                  type="button"
+                  className="delete-btn"
+                  onClick={() => handleDelete(item.id)}
+                >
+                  Delete
+                </button>
+              )}
             </div>
           </article>
         ))}
