@@ -17,3 +17,7 @@
 ### 2026-12-03 – Session 06: Design Tokens, InventoryStatsBar & Accessibility
 - **Goal:** Add design tokens (`tokens.css`), `InventoryStatsBar`, Repair/Retire UI controls, and keyboard/375px accessibility.
 - **What I checked:** Ran `npm test` and `npm run build`.
+
+### 2026-12-03 – Session 07: Security Audit & 3 Fixes
+- **Goal:** Fix privilege escalation on `/api/auth/register`, enforce `requireAdmin` on equipment mutations, and harden CORS/headers/error handling.
+- **What I checked:** Ran `npm test` (verifying `403` for student mutations and `400` for `javascript:` image URLs) and `npm run build`.

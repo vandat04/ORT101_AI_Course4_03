@@ -50,3 +50,15 @@ export function requireAuth(
     res.status(401).json({ error: 'Unauthorized' });
   }
 }
+
+export function requireAdmin(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+): void {
+  if (req.userRole !== 'ADMIN') {
+    res.status(403).json({ error: 'Admin access required' });
+    return;
+  }
+  next();
+}

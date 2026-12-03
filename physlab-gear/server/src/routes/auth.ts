@@ -13,7 +13,6 @@ const registerSchema = z.object({
   email: z.string().trim().email('Valid email is required'),
   name: z.string().trim().min(1, 'Name is required').max(60),
   password: z.string().min(8, 'Password must be at least 8 characters'),
-  role: z.enum(['STUDENT', 'ADMIN']).optional(),
 });
 
 const loginSchema = z.object({
@@ -29,7 +28,12 @@ authRouter.post('/register', async (req, res) => {
       .json({ error: parsed.error.issues[0]?.message ?? 'Invalid input' });
     return;
   }
-  const result = await registerUser(parsed.data);
+  const result = await registerUser({
+    email: parsed.data.email,
+    name: parsed.data.name,
+    password: parsed.data.password,
+    role: 'STUDENT',
+  });
   if ('error' in result) {
     res.status(409).json({ error: result.error });
     return;

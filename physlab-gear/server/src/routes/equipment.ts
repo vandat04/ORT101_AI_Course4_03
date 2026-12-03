@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import {
   createEquipment,
   deleteEquipment,
@@ -76,7 +76,7 @@ equipmentRouter.get('/:id', async (req, res) => {
   res.json(item);
 });
 
-equipmentRouter.post('/', async (req, res) => {
+equipmentRouter.post('/', requireAdmin, async (req, res) => {
   const parsed = createSchema.safeParse(req.body);
   if (!parsed.success) {
     res
@@ -95,7 +95,7 @@ equipmentRouter.post('/', async (req, res) => {
   res.status(201).json(result.equipment);
 });
 
-equipmentRouter.put('/:id', async (req, res) => {
+equipmentRouter.put('/:id', requireAdmin, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: 'Invalid equipment id' });
@@ -120,7 +120,7 @@ equipmentRouter.put('/:id', async (req, res) => {
   res.json(result.equipment);
 });
 
-equipmentRouter.delete('/:id', async (req, res) => {
+equipmentRouter.delete('/:id', requireAdmin, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: 'Invalid equipment id' });
@@ -142,7 +142,7 @@ const qtyActionSchema = z.object({
   quantity: z.number().int().min(1, 'Quantity must be at least 1'),
 });
 
-equipmentRouter.post('/:id/repair', async (req, res) => {
+equipmentRouter.post('/:id/repair', requireAdmin, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: 'Invalid equipment id' });
@@ -167,7 +167,7 @@ equipmentRouter.post('/:id/repair', async (req, res) => {
   res.json(result.equipment);
 });
 
-equipmentRouter.post('/:id/retire', async (req, res) => {
+equipmentRouter.post('/:id/retire', requireAdmin, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: 'Invalid equipment id' });

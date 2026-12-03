@@ -33,3 +33,8 @@ npm --workspace=server run prisma:migrate  # apply Prisma migrations
 - Never return `passwordHash` from any API response.
 - Never commit `.env` or secrets; never change tests to make them pass without asking.
 - Use only the tokens in `client/src/styles/tokens.css` for colours and spacing.
+
+## Security rules (Session 7)
+- Never allow public registration to assign `ADMIN` role.
+- Enforce `requireAdmin` on all equipment inventory mutations (`POST/PUT/DELETE/repair/retire`).
+- Validate `imageUrl` and `returnImageUrl` to allow only `http(s)://` or `/images/...` (block `javascript:`).
